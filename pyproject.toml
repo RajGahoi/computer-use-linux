@@ -9,11 +9,21 @@ description = "Desktop vision and control for AI agents: windows, real mouse/key
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
+keywords = ["computer-use", "ai-agent", "desktop-automation", "accessibility", "mcp", "x11", "gui-automation"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development :: Testing",
 ]
 dependencies = [
     # Linux X11: XTEST giriş, EWMH pencereler, ajan imleci
@@ -35,6 +45,11 @@ cul = "computer_use_linux_adapters.cli.computer_use_linux_cli:main"
 computer-use-linux-agent = "computer_use_linux_adapters.cli.agent_loop:main"
 computer-use-linux-http = "computer_use_linux_adapters.http.server:main"
 computer-use-linux-mcp = "computer_use_linux_adapters.mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/m3lonxd/computer-use-linux"
+Repository = "https://github.com/m3lonxd/computer-use-linux"
+Issues = "https://github.com/m3lonxd/computer-use-linux/issues"
 
 [tool.setuptools]
 package-dir = { "computer_use_linux" = "core/computer_use_linux", "computer_use_linux_adapters" = "adapters" }
