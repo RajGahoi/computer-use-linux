@@ -353,9 +353,9 @@ class Handler(BaseHTTPRequestHandler):
             from computer_use_linux import __version__
             return self._send(200, {"ok": True, "version": __version__})
         if self._browser_blocked():
-            return self._send(403, {"error": "tarayıcıdan erişim kapalı (--allow-origin)"})
+            return self._send(403, {"error": "browser origin not allowed (--allow-origin)"})
         if not self._authed():
-            return self._send(401, {"error": "yetkisiz"})
+            return self._send(401, {"error": "unauthorized"})
         if path == "/caps":
             try:
                 return self._send(200, dispatch("caps", {}))
@@ -365,38 +365,38 @@ class Handler(BaseHTTPRequestHandler):
             with _LOCK:
                 shot = get_nr().last_screenshot()
                 if shot is None or not os.path.exists(shot.path):
-                    return self._send(404, {"error": "önce POST /screenshot"})
+                    return self._send(404, {"error": "call POST /screenshot first"})
                 with open(shot.path, "rb") as f:
                     data = f.read()
             if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                 # kayıt dosyası değiştirilmiş olabilir: PNG olmayan dosyayı asla sunma
-                return self._send(404, {"error": "son ekran görüntüsü PNG değil"})
+                return self._send(404, {"error": "last screenshot is not a PNG"})
             self.send_response(200)
             self.send_header("Content-Type", "image/png")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
             return None
-        return self._send(404, {"error": "bulunamadı"})
+        return self._send(404, {"error": "not found"})
 
     def do_POST(self):
         if self._browser_blocked():
-            return self._send(403, {"error": "tarayıcıdan erişim kapalı (--allow-origin)"})
+            return self._send(403, {"error": "browser origin not allowed (--allow-origin)"})
         if not self._authed():
-            return self._send(401, {"error": "yetkisiz"})
+            return self._send(401, {"error": "unauthorized"})
         method = urlparse(self.path).path.rstrip("/").lstrip("/")
         try:
             return self._send(200, dispatch(method, self._body()))
         except BadRequest as e:
             return self._send(400, {"error": str(e)})
         except KeyError as e:
-            return self._send(400, {"error": f"eksik alan: {e.args[0]}"})
+            return self._send(400, {"error": f"missing field: {e.args[0]}"})
         except LookupError as e:
             return self._send(404, {"error": str(e)})
         except ValueError as e:
             return self._send(400, {"error": str(e)})
         except NotImplementedError:
-            return self._send(501, {"error": "bu makinede mevcut değil"})
+            return self._send(501, {"error": "not available on this machine"})
         except Exception as e:
             code = getattr(e, "code", None)
             if code:                         # STALE_REF / AMBIGUOUS_TARGET / TIMEOUT …
