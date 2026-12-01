@@ -1,47 +1,47 @@
 #!/usr/bin/env python3
-"""Computer Use Linux CLI adaptörü — EVRENSEL TABAN.
+"""Computer Use Linux CLI adapter — UNIVERSAL BASE.
 
-Her harness (Claude Code, Cursor, Aider, düz kabuk, proxy'lenmiş CLI'lar)
-kabuk komutu çalıştırabildiği sürece Computer Use Linux'u kullanabilir. MCP gerekmez,
-tool-calling gerekmez, özel SDK gerekmez. Sadece `computer-use-linux ...` komutları.
+Any harness (Claude Code, Cursor, Aider, plain shell, proxied CLIs) can use
+Computer Use Linux as long as it can run a shell command. No MCP required,
+no tool-calling required, no custom SDK required. Just `computer-use-linux ...` commands.
 
-Kullanım:
-  computer-use-linux setup                      ilk kurulum: erişilebilirlik + tek seferlik izin
-  computer-use-linux caps                       ne yapabildiğimizi anlatır
-  computer-use-linux observe                    pencereler + terminaller (modele besle)
+Usage:
+  computer-use-linux setup                      initial setup: accessibility + one-time permission
+  computer-use-linux caps                       describe what this machine can do
+  computer-use-linux observe                    windows + terminals (feed to model)
 
-  computer-use-linux windows           ekrandaki tüm pencereler (win:{...} ref)
+  computer-use-linux windows           all windows on screen (win:{...} ref)
   computer-use-linux window REF activate|close|minimize
-  computer-use-linux launch [--wait N] PROG ... programı ağacı açık başlatır (Electron'a bayrak ekler)
-  computer-use-linux tree [--window REF] [-i]  erişilebilirlik ağacı (LLM dostu metin, ref'li)
-  computer-use-linux find "Kaydet" [--window R] öğe arar → ref
-  computer-use-linux click REF         öğeye isimle tıklar (ajan imleci görünür, faren oynamaz)
-  computer-use-linux click X Y [--right|--middle] [--double]  koordinata gerçek tık
-  computer-use-linux click-text "Kaydet"  adıyla bul + tıkla (tek okuma; belirsizse reddeder)
-  computer-use-linux fill REF "metin" [--enter] alanı doldur (+ Enter)
+  computer-use-linux launch [--wait N] PROG ... launch program with accessibility tree enabled
+  computer-use-linux tree [--window REF] [-i]  accessibility tree (LLM-friendly text with refs)
+  computer-use-linux find "Save" [--window R]  find element -> ref
+  computer-use-linux click REF         click element by ref (shows agent cursor, keeps real mouse still)
+  computer-use-linux click X Y [--right|--middle] [--double]  real click at coordinates
+  computer-use-linux click-text "Save"  find by name + click (single read; rejects if ambiguous)
+  computer-use-linux fill REF "text" [--enter] fill field (+ Enter)
   computer-use-linux move X Y | scroll N [--at X Y] | drag X1 Y1 X2 Y2
-  computer-use-linux key "ctrl+s"      tuş kombinasyonu
-  computer-use-linux type "metin"      odaktaki alana yazar (Türkçe dahil)
-  computer-use-linux set-text REF "metin"  alanın içeriğini değiştirir
-  computer-use-linux screenshot [PATH] ekran görüntüsü (koordinatlar = tık koordinatı)
+  computer-use-linux key "ctrl+s"      key combination
+  computer-use-linux type "text"       type into focused field (supports Unicode)
+  computer-use-linux set-text REF "text"  replace field content
+  computer-use-linux screenshot [PATH] capture screenshot (coordinates match click coordinates)
 
   computer-use-linux do 'click @s…:e4' 'type "7"' 'key Return' --after
-                                       birden çok adımı TEK çağrıda çalıştırır
-  computer-use-linux wait --element "Tamam" | --window-title "Kaydet" | --gone REF [--timeout S]
-  ... --after                          eylemden sonra neyin değiştiğini de yazar
+                                       run multiple steps in a SINGLE call
+  computer-use-linux wait --element "OK" | --window-title "Save" | --gone REF [--timeout S]
+  ... --after                          also print what changed after the action
 
-  computer-use-linux terms             masaüstündeki açık terminaller
+  computer-use-linux terms             open terminals on desktop
   computer-use-linux term-read REF [--history N]
-  computer-use-linux term-send REF "metin" [--enter] [--key C-c ...]
+  computer-use-linux term-send REF "text" [--enter] [--key C-c ...]
 
-  computer-use-linux run "ls -la" [--session S] [--timeout T]  kendi tmux oturumumuz
+  computer-use-linux run "ls -la" [--session S] [--timeout T]  managed tmux session
   computer-use-linux screen | keys "C-c" | sessions | cleanup
-  computer-use-linux bench [-n N] [--cli]  gecikme ölçümü (p50/p95)
-  computer-use-linux service status|stop  arka plan servisi (CLI çağrılarını hızlandırır)
-  computer-use-linux skill             LLM'e verilecek yetenek talimatı
+  computer-use-linux bench [-n N] [--cli]  measure latency (p50/p95)
+  computer-use-linux service status|stop  background service (speeds up CLI calls)
+  computer-use-linux skill             skill instructions to pass to an LLM
 
-Global: --json  (makine-okunur çıktı)
-Ortam: CUL_TRACE=1 (adım süreleri), CUL_SERVICE=0 (servisi kapat)
+Global: --json  (machine-readable output)
+Env: CUL_TRACE=1 (step timings), CUL_SERVICE=0 (disable background service)
 """
 from __future__ import annotations
 
