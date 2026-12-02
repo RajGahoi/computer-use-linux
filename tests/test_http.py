@@ -95,7 +95,7 @@ def main() -> int:
         check("JSON nesne değil → 400", st == 400, str(e))
         st, e = req(port, "POST", "/windows", raw=b"{}", token=TOKEN,
                     headers={"Content-Length": str(64 * 1024 * 1024)})
-        check("64 MB gövde bildirimi → 400 (okunmadan)", st == 400 and "büyük" in e.get("error", ""))
+        check("64 MB gövde bildirimi → 400 (okunmadan)", st == 400 and "large" in e.get("error", ""))
         st, e = req(port, "POST", "/launch", {"argv": "vesktop"}, token=TOKEN)
         check("launch argv metin değil liste ister → 400", st == 400, str(e))
         st, e = req(port, "POST", "/yok", {}, token=TOKEN)

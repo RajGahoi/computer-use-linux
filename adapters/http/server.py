@@ -100,28 +100,28 @@ def get_nr():
 def _finite_float(val, name: str) -> float:
     """Reject bool and non-finite (NaN/Inf) floats with HTTP 400."""
     if isinstance(val, bool):
-        raise BadRequest(f"{name} sayı olmalı (bool değil)")
+        raise BadRequest(f"{name} must be a number (not bool)")
     try:
         out = float(val)
     except (TypeError, ValueError) as exc:
-        raise BadRequest(f"{name} geçersiz sayı: {val!r}") from exc
+        raise BadRequest(f"{name} invalid number: {val!r}") from exc
     if not math.isfinite(out):
-        raise BadRequest(f"{name} sonlu bir sayı olmalı")
+        raise BadRequest(f"{name} must be a finite number")
     return out
 
 
 def _strict_int(val, name: str) -> int:
     """Reject bool and non-integer/non-finite inputs with HTTP 400."""
     if isinstance(val, bool):
-        raise BadRequest(f"{name} tam sayı olmalı (bool değil)")
+        raise BadRequest(f"{name} must be an integer (not bool)")
     if isinstance(val, int):
         return val
     if isinstance(val, str):
         try:
             return int(val)
         except ValueError as exc:
-            raise BadRequest(f"{name} geçersiz tam sayı: {val!r}") from exc
-    raise BadRequest(f"{name} tam sayı olmalı")
+            raise BadRequest(f"{name} invalid integer: {val!r}") from exc
+    raise BadRequest(f"{name} must be an integer")
 
 
 def _host_name(host: str) -> str:
@@ -134,7 +134,7 @@ def _host_name(host: str) -> str:
 def _need(body: dict, key: str):
     """Zorunlu alan; yoksa 400 (çekirdekten gelen KeyError ile karışmasın)."""
     if key not in body:
-        raise BadRequest(f"eksik alan: {key}")
+        raise BadRequest(f"missing field: {key}")
     return body[key]
 
 
@@ -159,12 +159,12 @@ def dispatch(method: str, body: dict):
 def _batch(body: dict):
     steps = body.get("steps")
     if not isinstance(steps, list) or not steps or not all(isinstance(x, dict) for x in steps):
-        raise BadRequest("batch: 'steps' boş olmayan nesne listesi olmalı")
+        raise BadRequest("batch: 'steps' must be a non-empty list of objects")
     out = []
     for i, st in enumerate(steps):
         m = st.get("method")
         if not isinstance(m, str) or m in ("batch", "launch"):
-            raise BadRequest(f"batch adım {i}: geçersiz 'method'")
+            raise BadRequest(f"batch step {i}: invalid 'method'")
         try:
             out.append({"method": m, "ok": True, "result": _dispatch(m, st)})
         except Exception as e:
@@ -334,17 +334,17 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            raise BadRequest("Content-Length sayı değil")
+            raise BadRequest("Content-Length is not a number")
         if n > MAX_BODY:
-            raise BadRequest(f"gövde çok büyük ({n} bayt, sınır {MAX_BODY})")
+            raise BadRequest(f"body too large ({n} bytes, limit {MAX_BODY})")
         if n <= 0:
             return {}
         try:
             body = json.loads(self.rfile.read(n))
         except (ValueError, UnicodeDecodeError) as e:
-            raise BadRequest(f"gövde geçerli JSON değil: {e}")
+            raise BadRequest(f"body is not valid JSON: {e}")
         if not isinstance(body, dict):
-            raise BadRequest("gövde bir JSON nesnesi olmalı")
+            raise BadRequest("body must be a JSON object")
         return body
 
     def do_GET(self):
