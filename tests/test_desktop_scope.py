@@ -65,5 +65,40 @@ class TestDesktopScope(unittest.TestCase):
         self.assertTrue(cul.move(12.8, 34.2)); self.assertEqual(moved[-1], (13, 34))
 
 
+    def test_move_enters_scope_and_forgets_memoized_state(self):
+        import contextlib
+
+        cul = ComputerUseLinux.__new__(ComputerUseLinux)
+        moved = []
+        pumped = []
+
+        class FakeDesktop:
+            def move(self, x, y):
+                moved.append((x, y))
+
+        cul.desktop = FakeDesktop()
+        cul._lease = lambda: contextlib.nullcontext()
+        cul._pump = lambda: pumped.append(True)
+
+        self.assertTrue(cul.move(10, 20))
+        self.assertEqual(moved, [(10, 20)])
+        self.assertEqual(len(pumped), 1)
+        self.assertIsNone(cul._memo)
+
+        calls = 0
+
+        def compute():
+            nonlocal calls
+            calls += 1
+            return calls
+
+        with cul._scope():
+            self.assertEqual(cul._m("k", compute), 1)
+            self.assertEqual(cul._m("k", compute), 1)
+            self.assertTrue(cul.move(30, 40))
+            self.assertEqual(cul._m("k", compute), 2)
+        self.assertIsNone(cul._memo)
+
+
 if __name__ == "__main__":
     unittest.main()

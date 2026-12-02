@@ -812,9 +812,11 @@ class ComputerUseLinux:
         return shot.to_screen(x, y)
 
     def move(self, x: float, y: float, from_shot: bool = False) -> bool:
-        sx, sy = self.screen_point(x, y, from_shot)
-        with self._lease():
-            self.desktop.move(sx, sy)
+        with self._scope():
+            sx, sy = self.screen_point(x, y, from_shot)
+            with self._lease():
+                self.desktop.move(sx, sy)
+            self._forget()
         return True
 
     def scroll(self, dy: int, dx: int = 0, at: Optional[tuple[int, int]] = None,
