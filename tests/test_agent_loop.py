@@ -32,6 +32,17 @@ DONE: clicked submit
         self.assertTrue(trimmed[3].startswith("(önceki 2 girdi atlandı)"))
         self.assertTrue(trimmed[4].endswith("(kısaltıldı)"))
 
+    def test_version_flag_outputs_package_version(self):
+        import contextlib, io
+        from computer_use_linux import __version__
+        for flag in ("-V", "--version"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                with self.assertRaises(SystemExit) as cm:
+                    agent_loop.main([flag])
+            self.assertEqual(cm.exception.code, 0)
+            self.assertEqual(buf.getvalue().strip(), f"computer-use-linux-agent {__version__}")
+
 
 if __name__ == "__main__":
     unittest.main()

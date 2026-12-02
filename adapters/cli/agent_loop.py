@@ -134,7 +134,10 @@ def _trim(history: list[str], keep: int, head: int = 3, old_limit: int = 1500) -
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Computer Use Linux metin-protokol ajan döngüsü")
+    from computer_use_linux import __version__
+    p = argparse.ArgumentParser(prog="computer-use-linux-agent",
+                                description="Computer Use Linux metin-protokol ajan döngüsü")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--model-cmd", required=True,
                    help="Model komutu (stdin=prompt, stdout=metin)")
     p.add_argument("--goal", required=True, help="Yapılacak görev")

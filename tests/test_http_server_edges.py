@@ -130,6 +130,17 @@ class TestHttpServerEdges(unittest.TestCase):
         self.assertEqual(entered, [True])
         self.assertEqual(sent["code"], 404)
 
+    def test_version_flag_outputs_package_version(self):
+        import contextlib, io
+        from computer_use_linux import __version__
+        for flag in ("-V", "--version"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                with self.assertRaises(SystemExit) as cm:
+                    server.main([flag])
+            self.assertEqual(cm.exception.code, 0)
+            self.assertEqual(buf.getvalue().strip(), f"computer-use-linux-http {__version__}")
+
 
 if __name__ == "__main__":
     unittest.main()

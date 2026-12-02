@@ -806,7 +806,13 @@ def _recover_session_env() -> None:
             env["DISPLAY"] = f":{xs[0][1:]}"
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    import argparse
+    from computer_use_linux import __version__
+    p = argparse.ArgumentParser(prog="computer-use-linux-mcp",
+                                description="Computer Use Linux MCP adapter server (stdio)")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
+    p.parse_args(argv)
     _recover_session_env()
     mcp.run(transport="stdio")
 
